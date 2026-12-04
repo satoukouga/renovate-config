@@ -2,7 +2,7 @@
 // checks what the preset's annotation manager extracts. The validator only checks that the regex
 // compiles; this checks that it still finds the versions the repositories annotate.
 //
-// Run: RENOVATE_VERSION=<version> node --test (CI takes the version from .github/workflows/ci.yml).
+// Run: node --test
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -10,14 +10,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 
-const version = process.env.RENOVATE_VERSION;
 const root = join(import.meta.dirname, "..");
+// The Renovate version the validators run, pinned once in the workflow (Renovate updates it).
+const version = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8").match(
+  /^\s*RENOVATE_VERSION:\s*(\S+)\s*$/m,
+)?.[1];
 let repo;
 let packageFiles;
 let logs;
 
 before(() => {
-  assert.ok(version, "RENOVATE_VERSION is not set");
+  assert.ok(version, "no RENOVATE_VERSION in .github/workflows/ci.yml");
   repo = mkdtempSync(join(tmpdir(), "renovate-extract-"));
   cpSync(join(import.meta.dirname, "fixtures"), repo, { recursive: true });
   cpSync(join(root, "default.json"), join(repo, "renovate.json"));

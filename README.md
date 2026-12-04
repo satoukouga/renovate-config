@@ -35,8 +35,8 @@ Renovate reads `default.json` from this repository's default branch, so a change
 * checks the preset with `renovate-config-validator --strict --no-global`;
 * runs Renovate on the files in `test/fixtures` with the changed preset and checks that the annotated versions are still extracted (`test/extract.test.mjs`).
 
-Both use the RE2 regex engine, as hosted Renovate does. To run the test locally, with the Renovate version from `.github/workflows/ci.yml`:
+Both use the RE2 regex engine, as hosted Renovate does, and the Renovate version pinned in `.github/workflows/ci.yml`. To run the test locally:
 
 ```sh
-RENOVATE_VERSION=45.11.2 node --test
+node --test
 ```
