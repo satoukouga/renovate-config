@@ -20,8 +20,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Trust the repository's mise.toml without an interactive `mise trust`.
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   # renovate: datasource=npm depName=renovate
   RENOVATE_VERSION: 45.12.1
 
