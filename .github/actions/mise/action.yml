@@ -1,0 +1,16 @@
+# The tools at the versions pinned in mise.toml, with mise itself pinned here: the one place every
+# workflow takes it from. Same as the action of the other repositories.
+name: mise
+description: Install mise at the pinned version and the given tools from mise.toml.
+inputs:
+  tools:
+    description: Tools to install (mise install arguments).
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      with:
+        # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
+        version: 2026.12.0
+        install_args: ${{ inputs.tools }}

@@ -1,0 +1,22 @@
+# Fixture for test/extract.test.mjs: annotated versions as the repositories that extend the preset
+# write them. The test lists what Renovate must extract from each.
+env:
+  # renovate: datasource=npm depName=renovate
+  RENOVATE_VERSION: 45.11.2
+  # renovate: datasource=npm depName=pnpm versioning=semver
+  PNPM_VERSION: "12.23.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    services:
+      postgres:
+        # renovate: datasource=docker depName=postgres
+        image: postgres:18.7-alpine
+      app:
+        # renovate: datasource=docker depName=ghcr.io/example/app
+        image: ghcr.io/example/app:1.2.3
+    env:
+      # renovate: datasource=npm depName=no-version-below
+      # An annotation without a `key: <version>` line under it extracts nothing.
+      UNRELATED: value

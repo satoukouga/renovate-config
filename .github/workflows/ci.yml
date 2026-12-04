@@ -1,0 +1,99 @@
+# Checks the preset (default.json) and this repository's own config, so a broken preset fails here
+# before Renovate reads it in every repository that extends it. The checks run as parallel jobs,
+# and "CI passed" sums them up.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Renovate pushes its branches to this repository, so pull request runs see repository
+# secrets. Every job gets a read-only token and uses no secrets.
+permissions:
+  contents: read
+
+# Only the newest push of a pull request is checked. Each commit on main gets a group of its own:
+# a group keeps one pending run, and a newer run cancels it even without cancel-in-progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Trust the repository's mise.toml without an interactive `mise trust`.
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+  # renovate: datasource=npm depName=renovate
+  RENOVATE_VERSION: 45.11.2
+
+# Every job runs Renovate with `pnpm dlx --allow-build=re2`: re2's install script builds the
+# regex engine hosted Renovate uses, so a pattern RE2 rejects fails here too. No other
+# dependency's install script runs.
+jobs:
+  preset:
+    name: Validate the preset
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node.js and pnpm at the versions pinned in mise.toml (mise itself: .github/actions/mise).
+      - uses: ./.github/actions/mise
+        with:
+          tools: node npm:pnpm
+      # `--no-global` checks default.json as a preset (repository config), not as a self-hosted
+      # global config.
+      - name: Validate
+        run: >-
+          pnpm dlx --allow-build=re2 --package "renovate@${RENOVATE_VERSION}"
+          renovate-config-validator --strict --no-global default.json
+
+  config:
+    name: Validate this repository's config
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mise
+        with:
+          tools: node npm:pnpm
+      # With no file argument the validator finds renovate.json itself.
+      - name: Validate
+        run: >-
+          pnpm dlx --allow-build=re2 --package "renovate@${RENOVATE_VERSION}"
+          renovate-config-validator --strict
+
+  extract:
+    name: Extract the annotated versions
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mise
+        with:
+          tools: node npm:pnpm
+      # Renovate extracts from test/fixtures with default.json as its config (test/extract.test.mjs).
+      - name: Test
+        run: node --test
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [preset, config, extract]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check all jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              exit 1
+            fi
+          done

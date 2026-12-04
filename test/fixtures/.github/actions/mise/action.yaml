@@ -1,0 +1,11 @@
+# Fixture for test/extract.test.mjs: a composite action, with the `.yaml` extension some
+# repositories use.
+name: mise
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: mise install
+      env:
+        # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
+        MISE_VERSION: 2026.12.0
