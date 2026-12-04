@@ -30,4 +30,13 @@ Settings in the repository are applied on top of the preset; lists such as `pack
 
 ## Changing the preset
 
-Renovate reads `default.json` from this repository's default branch, so a change reaches every repository on its next run. Change it through a pull request: the `Validate` workflow checks the preset with `renovate-config-validator --strict --no-global`.
+Renovate reads `default.json` from this repository's default branch, so a change reaches every repository on its next run. Change it through a pull request. The `CI` workflow:
+
+* checks the preset with `renovate-config-validator --strict --no-global`;
+* runs Renovate on the files in `test/fixtures` with the changed preset and checks that the annotated versions are still extracted (`test/extract.test.mjs`).
+
+Both use the RE2 regex engine, as hosted Renovate does. To run the test locally, with the Renovate version from `.github/workflows/ci.yml`:
+
+```sh
+RENOVATE_VERSION=45.11.2 node --test
+```

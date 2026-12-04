@@ -1,0 +1,5 @@
+# Fixture for test/extract.test.mjs: outside .github/workflows and .github/actions, so the
+# preset's annotation manager does not read it.
+env:
+  # renovate: datasource=npm depName=outside-github
+  VERSION: 1.0.0
