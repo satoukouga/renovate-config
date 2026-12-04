@@ -23,7 +23,7 @@ env:
   # Trust the repository's mise.toml without an interactive `mise trust`.
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: 45.11.2
+  RENOVATE_VERSION: 45.12.1
 
 # Every job runs Renovate with `pnpm dlx --allow-build=re2`: re2's install script builds the
 # regex engine hosted Renovate uses, so a pattern RE2 rejects fails here too. No other
