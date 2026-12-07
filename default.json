@@ -41,6 +41,11 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/^[^/]*[.:][^/]*\\//", "!/^(index\\.)?docker\\.io\\//"],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "A lockfile refresh hands the update to the package manager, so it has no release time and minimumReleaseAge would hold it forever (renovate/stability-days stays pending). The package managers apply the 24 hours themselves while they resolve (minimumReleaseAge in pnpm-workspace.yaml and bunfig.toml, exclude-newer for uv), as Renovate's own security:minimumReleaseAge presets assume.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
     }
   ]
 }
