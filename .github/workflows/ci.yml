@@ -1,11 +1,12 @@
 # Checks the preset (default.json) and this repository's own config, so a broken preset fails here
 # before Renovate reads it in every repository that extends it. The checks run as parallel jobs,
 # and "CI passed" sums them up.
+#
+# Only pull requests into main run it; a merge into main is not checked again.
 name: CI
 
 on:
   pull_request:
-  push:
     branches: [main]
 
 # Renovate pushes its branches to this repository, so pull request runs see repository
@@ -13,11 +14,10 @@ on:
 permissions:
   contents: read
 
-# Only the newest push of a pull request is checked. Each commit on main gets a group of its own:
-# a group keeps one pending run, and a newer run cancels it even without cancel-in-progress.
+# Only the newest push of a pull request is checked.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # renovate: datasource=npm depName=renovate
