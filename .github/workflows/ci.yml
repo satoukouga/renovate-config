@@ -21,7 +21,7 @@ concurrency:
 
 env:
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: 45.15.3
+  RENOVATE_VERSION: 45.25.3
 
 # Every job runs Renovate with `pnpm dlx --allow-build=re2`: re2's install script builds the
 # regex engine hosted Renovate uses, so a pattern RE2 rejects fails here too. No other
